@@ -31,19 +31,15 @@ Use the batch shape: one call with shared `context` and one `tasks[]` item per w
 - Per item: `agent` (`poteto-agent` or `poteto-scout`), `task` (the full standalone brief, exactly as the playbook writes it), and `solutionSpace` (one honest sentence on how open the work is).
 - A `poteto-agent` brief that plays the poteto-agent role also carries the absolute path of `poteto-mode/SKILL.md` to read in full, as the skill's Subagents section requires.
 - OMP workers never receive `AGENTS.md` (they do receive `RULES.md` and the session's skills, so `read skill://<name>` works inside them). Everything a worker must follow goes in the brief; never assume project or user instructions reached it.
-- Workers run in the background and results deliver themselves. Use `wait` only when you cannot proceed without a result. Read `agent://<id>` for a worker's full output and `history://<id>` for its transcript.
+- Workers run in the background and results deliver themselves. For pstack batches, yield instead of using `wait` to consume a result: the receipt check requires the persisted completion notice. Read `agent://<id>` for a worker's full output and `history://<id>` for its transcript.
 - `write agent://<id>` continues or revives a worker. Use it only in the strict cases poteto-mode's Subagents section names; every other follow-up is a fresh spawn with the original brief plus the prior report.
 - Nested delegation is out of scope: pstack workers in OMP do not spawn their own subagents, and briefs say so when a worker might be tempted.
 
 ### Verification
 
-OMP reports the effective route of every spawn in the task call's `details` (the `progress` snapshot while running, each `results` entry when settled): `resolvedModelIdentity`, `resolvedThinkingLevel`, and `modelRole` when a role was involved. Check each worker once it settles:
+Before the first batch, read `skill://omp-poteto-mode` and follow its Background batches section for dispatch and receipt verification, without restarting the current workflow. It uses OMP's persisted completion notices and child session records, because a background `task` acknowledgment does not carry the settled result.
 
-- `resolvedModelIdentity` must be your own exact `provider/model-id` selector — the one your session runs on, which OMP states in your context. A worker on any other model was misrouted (a `task.agentModelOverrides` entry, a `before_subagent_spawn` hook, or an edited agent file): discard its output, do its slice in the parent, and say so once.
-- No `modelRole` may appear in the receipt; one means a role mapping, not the parent session, chose the model. Same handling.
-- `resolvedThinkingLevel` reads `high`, or the model's highest supported level when it caps below `high`.
-
-A worker whose receipt you cannot verify counts as unverified: discard its output and redo the slice in the parent, as with a mismatch. Do not re-verify what already passed.
+Do not dispatch if the checker or its prerequisites are unavailable. Use only outputs whose receipt passed; redo rejected slices in the parent and report the limitation. Do not re-verify what already passed.
 
 ### Isolation and checkout sharing
 
@@ -67,7 +63,7 @@ Cursor's `environment` and `cloud_base_branch` have no OMP meaning; drop them. W
 | `AskQuestion` | Use `ask` in an interactive session. In print mode or a headless fork it is absent, so ask in chat with numbered options or put the open question in the reply. |
 | Model settings, `setup-pstack` | Workers inherit the parent session's model structurally and run it at `high`; there is no per-role settings file to write. `/setup-pstack` installs the two agent type files and finishes there. Never write or read a pstack model settings file. |
 | `poteto-help` | Show OMP's `/skill:<name>` syntax and refer installation questions to the harness guide at `docs/harness/omp.md`. Do not suggest Cursor Custom Modes or a model settings file. |
-| Collect a worker's result | Results auto-deliver as they settle. `wait` blocks for outstanding jobs; `read proc://<id>` inspects without consuming; `agent://<id>` reads full output. |
+| Collect a worker's result | Let results auto-deliver. Verify using `omp-poteto-mode` before accepting output; `agent://<id>` reads the report, not its routing receipt. |
 | `resume` | `write agent://<id>`, only in the strict cases poteto-mode names. Everything else is a fresh spawn with the original brief plus the prior report. |
 | `file_attachments` | List the paths in the brief. |
 | Transcripts | `~/.omp/agent/sessions/<encoded-cwd>/<timestamp>_<id>.jsonl` (on Windows, `C:\Users\<you>\.omp\agent\sessions\`). `<encoded-cwd>` is `-<relative>` under home, `-tmp-<relative>` under the temp root, `--<encoded-absolute>--` otherwise, with separators turned into `-`; when in doubt, match the bucket by the `cwd` in each file's `session` entry. Read only the active workspace's sessions. |
