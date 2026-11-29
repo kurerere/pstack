@@ -33,7 +33,7 @@ Do not dispatch if the checker or its prerequisites are unavailable. Use only ou
 
 ### Isolation and checkout sharing
 
-Cursor's `environment` and `cloud_base_branch` have no OMP meaning; drop them. Never request native `isolated: true` for these batches: OMP may auto-apply changes before receipt verification. Give each writer a separate Git worktree with an explicit base, or a writable artifact outside the parent checkout. Only the parent applies a candidate after its receipt and verification pass. If a separate workspace cannot be provided, do the write in the parent.
+Cursor's `environment` and `cloud_base_branch` have no OMP meaning; drop them. Never request native `isolated: true` for these batches: OMP may auto-apply changes before receipt verification. Give each writer a separate Git worktree at the recorded base, or a writable artifact outside the parent checkout. Only the parent integrates Git changes, using the [baseline and patch gate](omp/background-batches.md#integrate-git-changes) after checking worker receipts. If a separate workspace cannot be provided, do the write in the parent.
 
 ### Skill-specific fallbacks
 
