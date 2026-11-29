@@ -48,16 +48,16 @@ print(await verifyReceipts({
 
 Use only candidates whose worker receipts passed. Collect the exact changes to integrate, including new files, into one Git patch outside the target and rehearsal checkouts. Inspect the patch; do not regenerate it from the workers after verification. Create a clean, detached rehearsal worktree at the recorded base. The target must also be clean; never stash or discard the operator's changes to pass this gate.
 
-In OMP's JS `eval`, set `integrationScriptPath` to the installed `poteto-mode/references/omp/integration.mjs`. Pass absolute paths for the target checkout root, rehearsal checkout root and patch file.
+In OMP's JS `eval`, set `integrationScriptPath` to the installed `poteto-mode/references/omp/integration.mjs`. Pass absolute paths for the target checkout root, rehearsal checkout root and patch file. Set `checks` to one or more actual acceptance commands as argument arrays, chosen by the parent (for example `[[ "bun", "test", "tests/affected.test.ts" ]]`). Commands run in the rehearsal worktree without an implicit shell. They must not change tracked files, the rehearsal index, or add non-ignored files.
 
 ```js
 const { pathToFileURL } = await import("node:url");
-const { rehearsePatch, applyVerifiedPatch } = await import(pathToFileURL(integrationScriptPath).href);
-globalThis.pstackIntegration = await rehearsePatch({ target, rehearsal, base, patchFile });
+const { verifyPatch, applyVerifiedPatch } = await import(pathToFileURL(integrationScriptPath).href);
+globalThis.pstackIntegration = await verifyPatch({ target, rehearsal, base, patchFile, checks });
 print(pstackIntegration);
 ```
 
-Run the actual acceptance checks **in the rehearsal worktree** against the combined patch. In a separate call, only after they pass, apply this exact patch to the target:
+The script stages the patch only in the disposable rehearsal worktree and issues a receipt only if all checks exit successfully and leave the candidate unchanged. If a check fails, fix the candidate or the check, then start again in a clean rehearsal. Apply in a separate call using the receipt object and the same imported function in the same JS `eval` runtime; copying the printed JSON does not carry the approval.
 
 ```js
 await applyVerifiedPatch({ patchFile, receipt: pstackIntegration });
