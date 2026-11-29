@@ -4,14 +4,14 @@ Read this mapping once per OMP session, from `poteto-mode` or the standalone ski
 
 ## Delegation
 
-OMP's native `task` runs workers in the background. Use the two bundled pstack agent definitions: they omit `model` and pin `thinkingLevel: high`. The OMP preflight and receipt checks are in `omp-poteto-mode`.
+OMP's native `task` runs workers in the background. Use the two bundled pstack agent definitions: they omit `model` and pin `thinkingLevel: high`.
 
 ### Agent types
 
 - **`poteto-agent`** — full tools, for write work. Maps every `subagent_type: "poteto-agent"`, `generalPurpose`, and `readonly: false` spawn, including Comment Sicko (whose brief is the verbatim `no-comments/references/comment-sicko.md` prompt plus the scope).
 - **`poteto-scout`** — read-only tools, for exploration, review panels, and evidence gathering. Maps every `readonly: true` spawn.
 
-Before the first batch, follow `omp-poteto-mode` to install missing definitions and verify routing prerequisites in the current OMP session. Do not overwrite existing definitions or change model settings. If preflight fails, state the limitation and do the work in the parent, even if a playbook marks delegation mandatory.
+Before dispatching a batch, read [OMP background batches](omp/background-batches.md) relative to this file. Follow its preparation, dispatch, and receipt checks, including installing missing definitions. If preflight fails, state the limitation and do the work in the parent, even if a playbook marks delegation mandatory.
 
 ### Spawning
 
@@ -27,7 +27,7 @@ Use the batch shape: one call with shared `context` and one `tasks[]` item per w
 
 ### Verification
 
-Before the first batch, read `skill://omp-poteto-mode` and follow its preparation, dispatch, and verification steps without restarting the current workflow. It uses OMP's structured completion and child session records, because a background `task` acknowledgment does not carry the settled result.
+A background `task` acknowledgment does not carry the settled result. Verify against OMP's structured completion and child-session records using the bundled batch procedure.
 
 Do not dispatch if the checker or its prerequisites are unavailable. Use only outputs whose receipt passed; redo rejected slices in the parent and report the limitation. Do not re-verify what already passed.
 
@@ -50,7 +50,7 @@ Cursor's `environment` and `cloud_base_branch` have no OMP meaning; drop them. N
 | `AskQuestion` | Use `ask` in an interactive session. In print mode or a headless fork it is absent, so ask in chat with numbered options or put the open question in the reply. |
 | Model settings, `setup-pstack` | Workers inherit the parent session's model structurally and run it at `high`; there is no per-role settings file to write. `/setup-pstack` installs the two agent type files and finishes there. Never write or read a pstack model settings file. |
 | `poteto-help` | Show OMP's `/skill:<name>` syntax and refer installation questions to the harness guide at `docs/harness/omp.md`. Do not suggest Cursor Custom Modes or a model settings file. |
-| Collect a worker's result | Let results auto-deliver. Verify using `omp-poteto-mode` before accepting output; `agent://<id>` reads the report, not its routing receipt. |
+| Collect a worker's result | Let results auto-deliver. Verify the receipt before accepting output; `agent://<id>` reads the report, not its routing receipt. |
 | `resume` | `write agent://<id>`, only in the strict cases poteto-mode names. Everything else is a fresh spawn with the original brief plus the prior report. |
 | `file_attachments` | List the paths in the brief. |
 | Transcripts | `~/.omp/agent/sessions/<encoded-cwd>/<timestamp>_<id>.jsonl` (on Windows, `C:\Users\<you>\.omp\agent\sessions\`). `<encoded-cwd>` is `-<relative>` under home, `-tmp-<relative>` under the temp root, `--<encoded-absolute>--` otherwise, with separators turned into `-`; when in doubt, match the bucket by the `cwd` in each file's `session` entry. Read only the active workspace's sessions. |

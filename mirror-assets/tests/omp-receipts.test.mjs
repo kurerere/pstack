@@ -3,8 +3,8 @@ import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promi
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { prepareBatch } from "../../skills/omp-poteto-mode/scripts/prepare-batch.mjs";
-import { verifyReceipts } from "../../skills/omp-poteto-mode/scripts/verify-receipts.mjs";
+import { prepareBatch } from "../../skills/poteto-mode/references/omp/prepare-batch.mjs";
+import { verifyReceipts } from "../../skills/poteto-mode/references/omp/verify-receipts.mjs";
 
 const model = "openai-codex/gpt-6.2-sol";
 const thinkingLevel = "high";

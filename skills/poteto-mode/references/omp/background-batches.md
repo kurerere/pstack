@@ -1,12 +1,4 @@
----
-name: omp-poteto-mode
-description: Run pstack in OMP with native background task batches and verified worker routing. Use for /omp-poteto-mode.
-disable-model-invocation: true
----
-
-# OMP Poteto mode
-
-Use only in OMP. When invoked, read `skill://poteto-mode` and run its normal workflow and playbooks. Apply its OMP reference. These receipt instructions are also used when that reference loads this skill: in that case continue the current workflow, do not restart it.
+# OMP background batches
 
 ## Prepare a batch
 
@@ -29,7 +21,7 @@ globalThis.pstackPrepared = await prepareBatch({
 print(pstackPrepared);
 ```
 
-`prepareScriptPath` is `scripts/prepare-batch.mjs` under this skill. The script installs only missing agent definitions and checks the effective OMP settings, including session overrides. If it fails, explain the reason and work in the parent. Never rewrite existing agent definitions, change OMP settings, or install a plugin.
+`prepareScriptPath` is `omp/prepare-batch.mjs` relative to the installed `poteto-mode/references` directory. The script installs only missing agent definitions and checks the effective OMP settings, including session overrides. If it fails, explain the reason and work in the parent. Never rewrite existing agent definitions, change OMP settings, or install a plugin.
 
 ## Dispatch and verify
 
@@ -50,4 +42,4 @@ print(await verifyReceipts({
 }));
 ```
 
-`checkerPath` is `scripts/verify-receipts.mjs` under this skill. Pass the expected model and level captured at dispatch and the actual IDs from that batch. The checker resolves the exact `toolCallId` on the anchored branch and uses OMP's structured job and child-session records, not the displayed completion text. Only accept `accepted: true`; redo rejected slices in the parent. A same-model override made by an external spawn hook without a recorded role is not distinguishable in OMP's persisted records; use this workflow only with trusted runtime hooks. Do not call a single-model panel cross-vendor.
+`checkerPath` is `omp/verify-receipts.mjs` relative to the same directory. Pass the expected model and level captured at dispatch and the actual IDs from that batch. The checker resolves the exact `toolCallId` on the anchored branch and uses OMP's structured job and child-session records, not the displayed completion text. Only accept `accepted: true`; redo rejected slices in the parent. A same-model override made by an external spawn hook without a recorded role is not distinguishable in OMP's persisted records; use this workflow only with trusted runtime hooks. Do not call a single-model panel cross-vendor.
