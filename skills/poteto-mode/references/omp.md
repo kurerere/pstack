@@ -4,24 +4,14 @@ Read this mapping once per OMP session, from `poteto-mode` or the standalone ski
 
 ## Delegation
 
-OMP's `task` tool is native and runs workers in the background by default, so delegation needs no adapter script. It does need the two pstack agent types, because the bundled agents break the inheritance rule: `scout` and `sonic` pin the `smol` role, `reviewer` pins `slow`, and the bundled `task` agent auto-classifies its thinking per prompt instead of holding the session's level. The pstack types carry no `model` field, so OMP always resolves them to the parent session's active model, and they pin `thinkingLevel: high`, the level the user's rules prefer when a level must be specified.
+OMP's native `task` runs workers in the background. Use the two bundled pstack agent definitions: they omit `model` and pin `thinkingLevel: high`. The OMP preflight and receipt checks are in `omp-poteto-mode`.
 
 ### Agent types
 
 - **`poteto-agent`** — full tools, for write work. Maps every `subagent_type: "poteto-agent"`, `generalPurpose`, and `readonly: false` spawn, including Comment Sicko (whose brief is the verbatim `no-comments/references/comment-sicko.md` prompt plus the scope).
 - **`poteto-scout`** — read-only tools, for exploration, review panels, and evidence gathering. Maps every `readonly: true` spawn.
 
-Both install once from the copies beside this file:
-
-```bash
-cp omp-poteto-agent.md ~/.omp/agent/agents/poteto-agent.md    # user-level, every project
-cp omp-poteto-scout.md ~/.omp/agent/agents/poteto-scout.md
-# or into .omp/agents/ in one project, under the same target names
-```
-
-Never add a `model` field when editing them: a frontmatter model wins over the parent-session fallback and inheritance is lost. `/setup-pstack` in OMP performs this install, so a user who ran it is covered.
-
-Once per session, before the first delegation, check the types are installed (read the user or project agents directory, or rely on the spawn error). If they are missing, offer once to write the two files, then do the work in the parent until they exist. A `task` call that fails preflight with `Unknown agent "poteto-agent"` means the same thing. This applies even when a playbook marks delegation mandatory; state the limitation once.
+Before the first batch, follow `omp-poteto-mode` to install missing definitions and verify routing prerequisites in the current OMP session. Do not overwrite existing definitions or change model settings. If preflight fails, state the limitation and do the work in the parent, even if a playbook marks delegation mandatory.
 
 ### Spawning
 
@@ -37,16 +27,13 @@ Use the batch shape: one call with shared `context` and one `tasks[]` item per w
 
 ### Verification
 
-Before the first batch, read `skill://omp-poteto-mode` and follow its Background batches section for dispatch and receipt verification, without restarting the current workflow. It uses OMP's persisted completion notices and child session records, because a background `task` acknowledgment does not carry the settled result.
+Before the first batch, read `skill://omp-poteto-mode` and follow its preparation, dispatch, and verification steps without restarting the current workflow. It uses OMP's structured completion and child session records, because a background `task` acknowledgment does not carry the settled result.
 
 Do not dispatch if the checker or its prerequisites are unavailable. Use only outputs whose receipt passed; redo rejected slices in the parent and report the limitation. Do not re-verify what already passed.
 
 ### Isolation and checkout sharing
 
-Cursor's `environment` and `cloud_base_branch` have no OMP meaning; drop them. Workers share the parent's checkout by default, so keep each writer's outputs file-disjoint or give it its own writable artifact, exactly as the playbook requires. When a worker needs a separate checkout:
-
-- `isolated: true` on its task item, but only when the operator enabled `task.isolation.enabled` (it defaults off — passing it otherwise fails preflight). Changes apply back to the parent checkout on success; verify them as your own.
-- Without isolation, have the worker create a git worktree in its brief and name the base branch or commit there.
+Cursor's `environment` and `cloud_base_branch` have no OMP meaning; drop them. Never request native `isolated: true` for these batches: OMP may auto-apply changes before receipt verification. Give each writer a separate Git worktree with an explicit base, or a writable artifact outside the parent checkout. Only the parent applies a candidate after its receipt and verification pass. If a separate workspace cannot be provided, do the write in the parent.
 
 ### Skill-specific fallbacks
 
