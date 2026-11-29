@@ -7,6 +7,8 @@ description: Configure which models pstack uses per role and at what reasoning b
 
 In Antigravity, explain that pstack workers inherit the model selected in the parent conversation. Finish here without enumerating models or writing settings.
 
+In OMP, workers inherit the parent session's model and run it at `high` through the two agent types; there are no per-role models to configure. Install or refresh them instead: copy [`../poteto-mode/references/omp-poteto-agent.md`](../poteto-mode/references/omp-poteto-agent.md) and [`../poteto-mode/references/omp-poteto-scout.md`](../poteto-mode/references/omp-poteto-scout.md) to `~/.omp/agent/agents/poteto-agent.md` and `~/.omp/agent/agents/poteto-scout.md` (create the directory when missing), overwriting older copies so re-runs stay idempotent. Tell the user the files must never gain a `model` field, then finish here without enumerating models or writing settings.
+
 Write pstack's model settings, one model per role:
 
 - **Cursor:** `~/.cursor/rules/pstack-models.mdc`, an always-applied rule.

@@ -41,6 +41,8 @@ The CLI shows every skill in a list you can search. Select the skills you want, 
 
 For OmO Native (Senpi), install the skills from this fork, `kurerere/pstack`, and start with `$poteto-mode`. The [OMO guide](docs/harness/omo.md) covers Magpie, standalone skill calls, and same-model task routing.
 
+For OMP (oh-my-pi), install the skills the same way and start with `/skill:poteto-mode`. The [OMP guide](docs/harness/omp.md) covers skill roots, the one-time `poteto-agent` worker setup, and same-model task verification.
+
 ## Skills
 
 Cursor's original README is [further down this page](#pstack).
